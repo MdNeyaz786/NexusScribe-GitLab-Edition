@@ -463,12 +463,26 @@ export async function checkUrlAccessibility(url: string) {
             headers: { "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36" },
             signal: AbortSignal.timeout(5000)
         });
+
+        if (res.redirected) {
+            const finalUrl = res.url.toLowerCase();
+            if (
+                finalUrl.includes("login") || 
+                finalUrl.includes("sign-in") || 
+                finalUrl.includes("signin") || 
+                finalUrl.includes("auth") || 
+                finalUrl.includes("clerk")
+            ) {
+                return { accessible: false, reason: "Protected Page" };
+            }
+        }
+
         if (res.ok) {
             return { accessible: true };
         } else {
             return { accessible: false, reason: `Status ${res.status}` };
         }
-} catch (e: any) {
+    } catch (e: any) {
         return { accessible: false, reason: e.name === "TimeoutError" ? "Timeout" : "Network Error" };
     }
 }
